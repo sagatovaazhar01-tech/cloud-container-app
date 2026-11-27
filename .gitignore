@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+.DS_Store
+/screenshots/
+/Cloud Computing — готовая работа/
+/Отчёт Cloud Computing.docx
+/Презентация Cloud Computing.pptx
+~$*.docx
+~$*.pptx

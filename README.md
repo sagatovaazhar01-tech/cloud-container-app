@@ -1,28 +1,65 @@
-# Cloud Container App
+# Cloud Container Demo
 
-Практическая работа по Cloud Computing. Веб-приложение на Python и Flask упаковывается в Docker-образ и запускается через Gunicorn.
+Учебное приложение по Cloud Computing на Python и Flask, версия 1.0.
 
-| Маршрут | Ответ |
+| Маршрут | Результат при успешной проверке |
 | --- | --- |
-| `GET /` | HTML-страница приложения |
-| `GET /health` | JSON `{"status":"ok"}` |
+| `GET /` | HTTP 200 и JSON с полями `app`, `version`, `student` и `message` |
+| `GET /health` | HTTP 200 и JSON `{"status":"ok"}` |
 
-## Локальный запуск на Mac
+## Структура проекта
 
-Запустите Docker Desktop и выполните из папки проекта:
+| Файл | Назначение |
+| --- | --- |
+| `app.py` | Маршруты Flask и запуск через Python |
+| `requirements.txt` | Flask 3.1.2 и Gunicorn 23.0.0 |
+| `Dockerfile` | Сборка образа и запуск Gunicorn с UID 10001 |
+| `.dockerignore` | Исключение лишних файлов из контекста Docker |
+| `.gitignore` | Исключение локального окружения, секретов и материалов сдачи из Git |
+| `README.md` | Команды сборки, запуска и проверки |
+
+## Запуск Flask на Mac
 
 ```sh
-docker build -t cloud-container-app .
-docker run --rm -d --name cloud-container-app -p 127.0.0.1:8080:10000 cloud-container-app
-docker ps --filter name=cloud-container-app
-curl -i http://127.0.0.1:8080/
-curl -i http://127.0.0.1:8080/health
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python app.py
 ```
 
-Оба маршрута должны вернуть HTTP 200. Чтобы завершить работу контейнера, выполните `docker stop cloud-container-app`.
+В другом окне терминала проверьте ответы. После проверки остановите Flask сочетанием Control+C в окне, где он запущен.
 
-## Развёртывание на Render
+```sh
+curl -i http://localhost:10000/
+curl -i http://localhost:10000/health
+```
 
-Создайте **Web Service** из [публичного репозитория](https://github.com/sagatovaazhar01-tech/cloud-container-app). Выберите среду **Docker** и тип экземпляра **Free**. Используйте Dockerfile из корня репозитория и путь проверки состояния `/health`. Gunicorn слушает порт из переменной `PORT` с локальным значением по умолчанию 10000.
+Приложение слушает порт из `PORT`, по умолчанию 10000. Для запуска на другом порту используйте, например, `PORT=10001 python app.py`.
 
-После публикации откройте URL сервиса и добавьте к нему `/health` для проверки JSON-ответа. После простоя бесплатному сервису может потребоваться время на запуск.
+## Сборка и запуск Docker
+
+Откройте Docker Desktop. Выполните команды из корня проекта.
+
+```sh
+docker build -t cloud-container-app:1.0 .
+docker run --rm -p 10000:10000 --name cloud-demo cloud-container-app:1.0
+```
+
+Пока контейнер работает, выполните команды в другом окне терминала.
+
+```sh
+docker ps --filter name=cloud-demo
+docker exec cloud-demo id
+curl -i http://localhost:10000/
+curl -i http://localhost:10000/health
+```
+
+Ожидаемый UID контейнера — 10001. Оба маршрута должны вернуть HTTP 200. Контейнер можно остановить сочетанием Control+C или командой `docker stop cloud-demo`.
+
+## Render
+
+Параметры веб-сервиса — ветка `main`, среда **Docker**, тип экземпляра **Free**, Dockerfile в корне проекта. Путь проверки состояния задаётся в настройках сервиса как `/health`. Gunicorn использует переменную `PORT`.
+
+- [Репозиторий GitHub](https://github.com/sagatovaazhar01-tech/cloud-container-app)
+- [Приложение на Render](https://cloud-container-app-sagatova.onrender.com/)
+- [Проверка состояния Render](https://cloud-container-app-sagatova.onrender.com/health)
